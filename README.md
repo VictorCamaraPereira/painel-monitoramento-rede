@@ -17,6 +17,52 @@ e front em **Angular + TypeScript**.
 > nos IPs que você digitar. **Só use na sua rede ou em rede autorizada,
 > tá ligado?**
 
+## Demo online × uso real (por que ele roda local)
+
+Tem uma **demonstração online** do front (link no portfólio): fora de
+localhost ele entra sozinho em **modo demonstração simulada** — banner
+na tela, dispositivos fictícios na memória do navegador, fluxo inteiro
+testável (descoberta simulada, alertas, reconhecer/resolver, CSV) e
+ping real desligado. Nada ali é rede de verdade, e é de propósito:
+
+- **Monitoramento de rede local roda local.** Os endereços que ele
+  vigia (`192.168.x.x`, `10.x.x.x`) só existem *dentro* da tua
+  casa/empresa. Um servidor na nuvem (Vercel etc.) não alcança esses
+  IPs — se um painel online dissesse que está vendo a tua rede, ou é
+  mentira, ou é um agente rodando aí dentro mandando os dados pra fora.
+- Então a arquitetura honesta é: **baixa o projeto, roda o FastAPI na
+  mesma rede que você quer monitorar** (teu PC, um Raspberry, um
+  servidor interno) e o Angular conversa com ele. Aí sim: ping real
+  nos IPs que você informar, inventário persistido em SQLite, conta
+  com isolamento por usuário.
+- A demo online existe pra recrutador/visitante ver interface e fluxo
+  sem instalar nada — marcada como simulação em toda tela, sem fingir
+  que escaneou rede nenhuma. Maturidade é saber onde cada peça roda,
+  tá ligado?
+
+Persistência segue a mesma lógica: o uso real já persiste em **SQLite
+local** (contas, inventário, alertas, histórico — ver abaixo), e a demo
+online guarda só os dispositivos fictícios na memória do navegador.
+Blob/banco na nuvem não entra: persistir a demo seria guardar dado
+fictício à toa, e subir inventário real de rede local pra nuvem
+exporia a topologia da tua rede sem o backend conseguir vigiá-la de lá.
+
+Pra rodar de verdade é só seguir o **Como rodar** abaixo (backend +
+frontend, dois comandos). Pra testar a demo localmente sem backend:
+`http://localhost:4200/?demo=1`.
+
+## Conta e isolamento por usuário
+
+Criar conta + login na cara blueprint do painel. Senha guardada só como
+hash **PBKDF2-HMAC-SHA256 com salt** no SQLite; sessão por token
+aleatório (no banco fica só o SHA-256 dele, validade de 7 dias).
+**Cada conta só vê os próprios dispositivos, alertas, configurações,
+CSV e descoberta simulada** — o isolamento é no backend (`dono_id`),
+não só na tela: dispositivo/alerta de outra conta responde 404.
+Conta nova nasce com os próprios dispositivos de exemplo; a primeira
+conta de um banco antigo (pré-auth) adota os dados que já existiam.
+Sem serviço pago/externo: tudo no SQLite local.
+
 ## O que faz
 
 - **Dashboard:** total de dispositivos, online agora, não confiáveis, alertas abertos
@@ -38,7 +84,7 @@ e front em **Angular + TypeScript**.
 
 ## Exemplo rápido
 
-1. Sobe o back e o front (abaixo) e abre `http://localhost:4200`
+1. Sobe o back e o front (abaixo), abre `http://localhost:4200` e cria tua conta (ou entra)
 2. No dashboard já tem 1 alerta aberto: o `exemplo-desconhecido` (192.168.0.45) com telnet aberto — fictício, mas é o cenário clássico de risco
 3. Clica em **"Rodar descoberta simulada"**: aparece um dispositivo fictício novo (192.168.0.99, porta 4444) e um alerta novo é gerado
 4. Vai em **Configurações → Ping real**, digita o IP do seu roteador (ex.: `192.168.0.1`) e pinga: ele entra no inventário como dispositivo real (`is_example=false`) e gera alerta de dispositivo novo. Pingar de novo não duplica
