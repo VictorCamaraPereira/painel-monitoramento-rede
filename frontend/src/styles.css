@@ -1,0 +1,196 @@
+/* ============================================================
+   Painel de Monitoramento de Rede — identidade BLUEPRINT
+   Planta técnica de rede / NOC clássico: azul profundo de
+   papel heliográfico, grade de desenho (fina + mestra),
+   linhas brancas, anotações em âmbar de lápis técnico,
+   cantos retos com marcas de registro. Nada de vidro/neon.
+   Só visual: nenhuma regra de negócio mora aqui.
+   ============================================================ */
+:root{
+  --bg:#0a3266; --bg-2:#07254c; --bg-deep:#051c3a;
+  --surface:rgba(9,46,92,.78); --surface-2:rgba(13,58,112,.85); --surface-solid:#0c386e;
+  --border:rgba(160,205,255,.38); --border-strong:rgba(205,232,255,.72);
+  --line-faint:rgba(160,205,255,.16);
+  --text:#eef6ff; --muted:#b9d4f2; --faint:#84aed8;
+  --accent:#ffb81c;            /* âmbar de anotação técnica */
+  --accent-2:#9fd8ff;          /* linha clara da planta */
+  --violet:#ffb81c;            /* (nome legado) reconhecido = anotação âmbar */
+  --ok:#52d273; --ok-bg:rgba(82,210,115,.12);
+  --danger:#ff6b5e; --danger-bg:rgba(255,107,94,.13);
+  --warn:#ffb81c; --warn-bg:rgba(255,184,28,.12);
+  --info-bg:rgba(159,216,255,.12);
+  --radius:0; --radius-sm:0;
+  --shadow:5px 5px 0 rgba(3,20,44,.45);
+  --font:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --display:"Barlow Semi Condensed","Barlow",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; font-family:var(--font); color:var(--text); background:var(--bg);
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; line-height:1.55;
+  /* grade de blueprint: linhas finas a cada 28px, mestras a cada 140px */
+  background-image:
+    linear-gradient(rgba(170,212,255,.17) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(170,212,255,.17) 1px, transparent 1px),
+    linear-gradient(rgba(170,212,255,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(170,212,255,.07) 1px, transparent 1px),
+    radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(3,18,40,.55) 100%),
+    linear-gradient(180deg,#0b376e,var(--bg) 40%,var(--bg-2));
+  background-size:140px 140px,140px 140px,28px 28px,28px 28px,auto,auto;
+  background-attachment:fixed; min-height:100vh;
+}
+/* moldura da folha de desenho, com respiro nas bordas */
+body::before{content:"";position:fixed;inset:10px;border:1px solid rgba(205,232,255,.5);
+  pointer-events:none;z-index:60}
+body::after{content:"+";position:fixed;right:16px;bottom:12px;z-index:60;pointer-events:none;
+  font-family:var(--mono);font-size:16px;color:rgba(205,232,255,.75)}
+::selection{background:rgba(255,184,28,.45);color:#fff}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-thumb{background:#15508f;border:2px solid var(--bg-2)}
+::-webkit-scrollbar-track{background:rgba(5,28,58,.6)}
+a{color:var(--accent-2);text-decoration:none}
+a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+h1{font-family:var(--display);font-size:clamp(36px,4.6vw,52px);line-height:1.02;
+  letter-spacing:.015em;margin:0;font-weight:700;text-transform:uppercase}
+h2{font-family:var(--display);font-size:22px;letter-spacing:.02em;margin:0;font-weight:600;
+  text-transform:uppercase}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)} .faint{color:var(--faint)}
+
+/* ---------- cabeçalho de página (carimbo da prancha) ---------- */
+.page-head{margin:6px 0 26px;padding-bottom:18px;position:relative;
+  border-bottom:1px solid var(--border-strong);animation:rise .45s ease both}
+.page-head::after{content:"+";position:absolute;right:0;bottom:-11px;
+  font-family:var(--mono);font-size:15px;color:var(--faint)}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);
+  font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
+.eyebrow::before,.eyebrow::after{content:"";width:30px;height:7px;flex:none;
+  border-top:1px solid var(--accent);border-left:1px solid var(--accent);
+  border-right:1px solid var(--accent)}
+.page-head p{color:var(--muted);max-width:680px;margin:10px 0 0;font-size:15.5px}
+.head-row{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+
+/* ---------- cards / painéis (blocos da planta) ---------- */
+.card{
+  position:relative;
+  background-color:var(--surface);
+  background-image:
+    linear-gradient(rgba(170,212,255,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(170,212,255,.05) 1px, transparent 1px);
+  background-size:28px 28px;
+  border:1px solid var(--border-strong); border-radius:0;
+  padding:22px; box-shadow:var(--shadow);
+}
+/* marcas de registro nos cantos (desenho técnico) */
+.card::before,.card::after{content:"";position:absolute;width:14px;height:14px;pointer-events:none}
+.card::before{top:-1px;left:-1px;border-top:2px solid #fff;border-left:2px solid #fff}
+.card::after{bottom:-1px;right:-1px;border-bottom:2px solid #fff;border-right:2px solid #fff}
+.hoverable{transition:border-color .15s ease,background-color .15s ease,box-shadow .15s ease}
+.hoverable:hover{border-color:#fff;background-color:var(--surface-2);
+  box-shadow:7px 7px 0 rgba(3,20,44,.5)}
+
+/* ---------- badges & chips (etiquetas de planta) ---------- */
+.badge{display:inline-flex;align-items:center;gap:7px;padding:3px 9px;border-radius:0;
+  font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;border:1px solid var(--border);
+  background:rgba(4,28,58,.45);color:#d7e9fb;white-space:nowrap}
+.badge .dot{width:7px;height:7px;border-radius:0;background:currentColor;flex:none}
+.online{background:var(--ok-bg);color:#8df0ab;border-color:rgba(82,210,115,.6)}
+.offline{background:var(--danger-bg);color:#ffb3ab;border-color:rgba(255,107,94,.6)}
+.desconhecido{background:rgba(160,205,255,.10);color:#cfe5fb}
+.exemplo{background:var(--warn-bg);color:#ffd166;border:1px dashed rgba(255,184,28,.75)}
+.alerta{background:var(--danger-bg);color:#ffb3ab;border-color:rgba(255,107,94,.65)}
+.confiavel{background:var(--info-bg);color:#c4e6ff;border-color:rgba(159,216,255,.6)}
+.nao-confiavel{background:var(--warn-bg);color:#ffd166;border-color:rgba(255,184,28,.65)}
+.reconhecido{background:var(--warn-bg);color:#ffd166;border-color:rgba(255,184,28,.65)}
+.resolvido{background:var(--ok-bg);color:#8df0ab;border-color:rgba(82,210,115,.6)}
+.aberto{background:var(--danger-bg);color:#ffb3ab;border-color:rgba(255,107,94,.7)}
+.pulse .dot{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:0;
+  font-family:var(--mono);font-size:12px;font-weight:600;color:#dcefff;
+  background:rgba(4,28,58,.55);border:1px dashed var(--border)}
+.chip b{color:var(--faint);font-weight:500}
+.chip.risco{color:#ffb3ab;border:1px solid rgba(255,107,94,.7);
+  background:repeating-linear-gradient(45deg,rgba(255,107,94,.16) 0 6px,rgba(255,107,94,.05) 6px 12px)}
+.chip.risco b{color:#ff8d80}
+
+/* ---------- botões & formulários ---------- */
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 18px;border-radius:0;border:1px solid #ffd166;cursor:pointer;
+  font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.09em;
+  text-transform:uppercase;color:#2a1c00;background:var(--accent);
+  box-shadow:3px 3px 0 rgba(3,20,44,.55);
+  transition:transform .12s ease,box-shadow .12s ease,background-color .12s ease}
+button:hover,.btn:hover{background:#ffc63d;color:#2a1c00;text-decoration:none;
+  transform:translate(-1px,-1px);box-shadow:4px 4px 0 rgba(3,20,44,.55)}
+button:active,.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(3,20,44,.55)}
+button:focus-visible,.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
+  outline:1px dashed var(--accent);outline-offset:3px}
+.btn-ghost{background:rgba(4,28,58,.4);color:var(--text);border-color:var(--border-strong)}
+.btn-ghost:hover{background:rgba(205,232,255,.14);color:#fff}
+.btn-success{background:var(--ok);border-color:#8df0ab;color:#06280f}
+.btn-success:hover{background:#6fe08c;color:#06280f}
+.btn-sm{padding:7px 13px;font-size:11.5px}
+input,select{padding:10px 13px;border-radius:0;border:1px solid var(--border-strong);
+  background:rgba(4,28,58,.65);color:var(--text);font-family:var(--mono);font-size:13.5px;
+  transition:border-color .15s ease;min-width:0}
+input::placeholder{color:var(--faint)}
+input:focus,select:focus{border-color:var(--accent);outline:1px dashed rgba(255,184,28,.7);
+  outline-offset:2px}
+select option{background:var(--surface-solid)}
+input[type="checkbox"]{accent-color:var(--accent);width:17px;height:17px;cursor:pointer;flex:none}
+
+/* interruptor retangular a partir do checkbox real — acessível e sem JS extra */
+.switch{position:relative;display:inline-flex;align-items:center;gap:12px;cursor:pointer}
+.switch input{position:absolute;opacity:0;width:48px;height:26px;margin:0;cursor:pointer}
+.switch .trilho{width:48px;height:26px;border-radius:0;flex:none;position:relative;
+  background:rgba(4,28,58,.6);border:1px solid var(--border-strong);transition:background .18s ease}
+.switch .trilho::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;
+  border-radius:0;background:#cfe5fb;transition:transform .18s ease,background .18s ease}
+.switch input:checked + .trilho{background:rgba(255,184,28,.25);border-color:var(--accent)}
+.switch input:checked + .trilho::after{transform:translateX(22px);background:var(--accent)}
+.switch input:focus-visible + .trilho{outline:1px dashed var(--accent);outline-offset:3px}
+
+/* ---------- tabelas (quadro de especificações) ---------- */
+.table-wrap{overflow-x:auto;border:1px solid var(--border-strong);border-radius:0;
+  background:var(--surface);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--accent-2);font-weight:600;border-bottom:2px solid var(--border-strong)}
+th,td{text-align:left;padding:13px 18px;border-bottom:1px dashed var(--line-faint)}
+tbody tr{transition:background .15s ease}
+tbody tr:hover{background:rgba(205,232,255,.07)}
+tbody tr:last-child td{border-bottom:none}
+
+/* ---------- estados / utilidades ---------- */
+.aviso{display:flex;gap:12px;align-items:flex-start;padding:13px 17px;border-radius:0;
+  border:1px dashed rgba(255,184,28,.8);border-left:5px solid var(--accent);
+  background:var(--warn-bg);color:#ffe1a1;font-size:14.5px;margin:0 0 20px}
+.msg{display:flex;gap:10px;align-items:center;padding:12px 17px;border-radius:0;
+  border:1px solid rgba(159,216,255,.65);border-left:5px solid var(--accent-2);
+  background:var(--info-bg);color:#d9f0ff;font-size:14.5px;
+  margin-top:18px;animation:rise .35s ease both}
+.vazio{text-align:center;padding:52px 24px;color:var(--muted)}
+.vazio .icone{width:56px;height:56px;margin:0 auto 16px;border-radius:0;display:grid;place-items:center;
+  background:rgba(4,28,58,.5);border:1px dashed var(--border-strong);color:var(--accent-2)}
+.vazio strong{display:block;color:var(--text);font-size:16.5px;margin-bottom:4px;
+  font-family:var(--display);text-transform:uppercase;letter-spacing:.03em}
+.skeleton{border-radius:0;border:1px dashed var(--border);min-height:132px;
+  background:repeating-linear-gradient(45deg,rgba(160,205,255,.08) 0 10px,rgba(160,205,255,.02) 10px 20px);
+  animation:brilho 1.4s linear infinite}
+@keyframes brilho{to{background-position:28px 0}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.rise{animation:rise .45s ease both}
+.barra{height:11px;border-radius:0;background:rgba(4,28,58,.55);
+  border:1px solid var(--border);overflow:hidden}
+.barra > i{display:block;height:100%;border-radius:0;background:var(--ok);
+  transition:width .8s cubic-bezier(.22,1,.36,1)}
+.barra.perigo > i{background:repeating-linear-gradient(45deg,var(--warn) 0 8px,var(--danger) 8px 16px)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
